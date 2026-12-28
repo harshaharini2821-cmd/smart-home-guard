@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection History | SmartGuard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            font-family: Arial, sans-serif;
+            background: #0b1220;
+            color: #e5e7eb;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            color: #94a3b8;
+            margin-bottom: 24px;
+        }
+
+        .top a {
+            display: inline-block;
+            margin: 0 10px 18px 0;
+            color: #93c5fd;
+            text-decoration: none;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .card, .panel {
+            background: #172235;
+            border: 1px solid #26364d;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .card small {
+            color: #9ca3af;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        form.filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        input, select, button {
+            padding: 11px 12px;
+            border-radius: 7px;
+            border: 1px solid #40516b;
+            background: #0f1a2b;
+            color: #e5e7eb;
+        }
+
+        button {
+            background: #2563eb;
+            border: 0;
+            cursor: pointer;
+        }
+
+        .clear {
+            color: #93c5fd;
+            text-decoration: none;
+            padding: 10px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #2b3a50;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            color: #93c5fd;
+            background: #1d2b40;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .high, .suspicious {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .medium {
+            background: #78350f;
+            color: #fde68a;
+        }
+
+        .low, .normal {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .empty {
+            color: #94a3b8;
+            text-align: center;
+            padding: 28px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 16px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top">
+        <a href="/dashboard">← Dashboard</a>
+        <a href="/ai-detection">AI Detection</a>
+        <a href="/audit-logs">Audit Logs</a>
+    </div>
+
+    <h1>AI Detection History</h1>
+
+    <p class="sub">
+        Saved results from SmartGuard AI threat detection tests.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <small>Total detections</small>
+            <div class="number">{{ total }}</div>
+        </div>
+
+        <div class="card">
+            <small>Suspicious detections</small>
+            <div class="number">{{ suspicious }}</div>
+        </div>
+
+        <div class="card">
+            <small>High severity detections</small>
+            <div class="number">{{ high_threats }}</div>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <form class="filters" method="GET"
+              action="/detection-history">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search user/status/severity"
+                value="{{ search }}"
+            >
+
+            <select name="status">
+
+                <option value="">All statuses</option>
+
+                <option value="Normal"
+                    {% if status_filter == 'Normal' %}selected{% endif %}>
+                    Normal
+                </option>
+
+                <option value="Suspicious"
+                    {% if status_filter == 'Suspicious' %}selected{% endif %}>
+                    Suspicious
+                </option>
+
+            </select>
+
+            <select name="severity">
+
+                <option value="">All severity levels</option>
+
+                <option value="Low"
+                    {% if severity_filter == 'Low' %}selected{% endif %}>
+                    Low
+                </option>
+
+                <option value="Medium"
+                    {% if severity_filter == 'Medium' %}selected{% endif %}>
+                    Medium
+                </option>
+
+                <option value="High"
+                    {% if severity_filter == 'High' %}selected{% endif %}>
+                    High
+                </option>
+
+            </select>
+
+            <button type="submit">
+                Apply Filter
+            </button>
+
+            <a class="clear" href="/detection-history">
+                Clear
+            </a>
+
+        </form>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date &amp; Time</th>
+                        <th>Detected By</th>
+                        <th>Status</th>
+                        <th>Severity</th>
+                        <th>Anomaly Score</th>
+                        <th>Failed Logins</th>
+                        <th>Requests / Min</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for item in records %}
+
+                    <tr>
+
+                        <td>{{ item.id }}</td>
+
+                        <td>{{ item.detected_at }}</td>
+
+                        <td>
+                            {{ item.detected_by or 'Unknown' }}
+                        </td>
+
+                        <td>
+                            <span class="pill {{ item.status|lower }}">
+                                {{ item.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="pill {{ item.severity|lower }}">
+                                {{ item.severity }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ '%.4f'|format(item.anomaly_score)
+                            if item.anomaly_score is not none else 'N/A' }}
+                        </td>
+
+                        <td>{{ item.failed_attempts }}</td>
+
+                        <td>{{ item.requests_per_minute }}</td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="8" class="empty">
+                            No detection records found.
+                            Run AI Detection to create the first record.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

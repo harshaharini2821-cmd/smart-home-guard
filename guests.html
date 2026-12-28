@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartGuard - Guest Access</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #38bdf8;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 22px;
+            border-radius: 12px;
+            margin-top: 22px;
+        }
+
+        input, select {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 10px 0 18px;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            background: #0f172a;
+            color: white;
+        }
+
+        label {
+            color: #cbd5e1;
+        }
+
+        button, .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            margin: 4px;
+        }
+
+        .revoke {
+            background: #dc2626;
+        }
+
+        .attempt {
+            background: #b45309;
+        }
+
+        .guest {
+            background: #334155;
+            padding: 17px;
+            border-radius: 9px;
+            margin: 14px 0;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .Active {
+            color: #4ade80;
+        }
+
+        .Pending {
+            color: #facc15;
+        }
+
+        .Expired, .Revoked {
+            color: #f87171;
+        }
+
+        .message {
+            background: #164e63;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 12px 0;
+        }
+
+        .custom-box {
+            border: 1px solid #0ea5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        a {
+            color: #38bdf8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>SmartGuard - Guest Access Management</h1>
+
+    <p>
+        Welcome, {{ session.get('name') }} |
+        Role: {{ session.get('role') }}
+    </p>
+
+    <p>
+        <a href="/dashboard">Dashboard</a> |
+        <a href="/devices">Devices</a> |
+        <a href="/logout">Logout</a>
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <div class="card">
+
+        <h2>Grant Guest Access</h2>
+
+        <form method="POST" action="/guests">
+
+            <label>Guest Name</label>
+            <input
+                type="text"
+                name="guest_name"
+                placeholder="Enter guest name"
+                required
+            >
+
+            <label>Guest Email</label>
+            <input
+                type="email"
+                name="guest_email"
+                placeholder="Enter guest email"
+                required
+            >
+
+            <label>Select Access Duration</label>
+
+            <select name="duration" id="duration" required>
+                <option value="one_day">One Day (24 Hours)</option>
+                <option value="two_days">2 Days (48 Hours)</option>
+                <option value="one_week">One Week (7 Days)</option>
+                <option value="custom">Custom Date & Time</option>
+            </select>
+
+
+            <div id="customDates" class="custom-box"
+                 style="display:none;">
+
+                <h3>Custom Access Period</h3>
+
+                <label>Start Date & Time</label>
+                <input
+                    type="datetime-local"
+                    name="starts_at"
+                    id="starts_at"
+                >
+
+                <label>Expiry Date & Time</label>
+                <input
+                    type="datetime-local"
+                    name="expires_at"
+                    id="expires_at"
+                >
+
+            </div>
+
+
+            <label>Permission</label>
+            <input
+                type="text"
+                value="Internet Only"
+                readonly
+            >
+
+            <p>
+                <strong>Restricted devices:</strong>
+                Smart Lock, CCTV and Router Admin.
+            </p>
+
+            <button type="submit">Grant Guest Access</button>
+
+        </form>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Guest Access Records</h2>
+
+        {% if guests %}
+
+            {% for guest in guests %}
+
+                <div class="guest">
+
+                    <h3>{{ guest['guest_name'] }}</h3>
+
+                    <p>Email: {{ guest['guest_email'] }}</p>
+
+                    <p>Granted By: {{ guest['granted_by'] }}</p>
+
+                    <p>Permission: {{ guest['scope'] }}</p>
+
+                    <p>
+                        Start:
+                        {{ guest['starts_at'] or guest['granted_at'] }}
+                    </p>
+
+                    <p>
+                        Expires:
+                        {{ guest['expires_at'] }}
+                    </p>
+
+                    <p>
+                        Status:
+                        <span class="status {{ guest['status'] }}">
+                            {{ guest['status'] }}
+                        </span>
+                    </p>
+
+
+                    {% if guest['status'] == 'Active' %}
+
+                        <a class="btn revoke"
+                           href="/guest/{{ guest['id'] }}/revoke">
+                            Revoke Access
+                        </a>
+
+                        <p>Test restricted device access:</p>
+
+                        <a class="btn attempt"
+                           href="/guest/{{ guest['id'] }}/attempt/door_lock">
+                            Test Smart Lock
+                        </a>
+
+                        <a class="btn attempt"
+                           href="/guest/{{ guest['id'] }}/attempt/camera">
+                            Test CCTV
+                        </a>
+
+                        <a class="btn attempt"
+                           href="/guest/{{ guest['id'] }}/attempt/router_admin">
+                            Test Router Admin
+                        </a>
+
+                    {% elif guest['status'] == 'Pending' %}
+
+                        <a class="btn revoke"
+                           href="/guest/{{ guest['id'] }}/revoke">
+                            Cancel Pending Access
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No guest records available.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<script>
+    const durationSelect = document.getElementById("duration");
+    const customDates = document.getElementById("customDates");
+
+    const startInput = document.getElementById("starts_at");
+    const expiryInput = document.getElementById("expires_at");
+
+    function toggleCustomDates() {
+
+        const isCustom = durationSelect.value === "custom";
+
+        customDates.style.display = isCustom ? "block" : "none";
+
+        startInput.required = isCustom;
+        expiryInput.required = isCustom;
+    }
+
+    durationSelect.addEventListener("change", toggleCustomDates);
+
+    toggleCustomDates();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartGuard | Audit Logs</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e2e8f0;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 225px;
+            height: 100vh;
+            background: #111c30;
+            padding: 25px 15px;
+        }
+
+        .brand {
+            color: #38bdf8;
+            font-size: 23px;
+            font-weight: bold;
+            margin: 5px 10px 35px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #aab8cc;
+            text-decoration: none;
+            padding: 14px;
+            margin: 5px 0;
+            border-radius: 7px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #1e3a5f;
+            color: #38bdf8;
+        }
+
+        .logout { margin-top: 35px !important; }
+
+        .main {
+            margin-left: 225px;
+            padding: 30px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        h1 { margin: 0; font-size: 27px; }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 9px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 28px 0;
+        }
+
+        .card {
+            background: #142137;
+            border: 1px solid #263750;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .card p {
+            color: #94a3b8;
+            margin: 0 0 15px;
+        }
+
+        .number {
+            font-size: 29px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .filter-panel {
+            background: #142137;
+            border: 1px solid #263750;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            color: #aab8cc;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 7px;
+            border: 1px solid #34445e;
+            background: #0b1528;
+            color: white;
+        }
+
+        button, .export {
+            display: inline-block;
+            border: none;
+            border-radius: 7px;
+            padding: 12px 17px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .search-btn {
+            background: #0284c7;
+            color: white;
+        }
+
+        .export {
+            background: #15803d;
+            color: white;
+        }
+
+        .reset {
+            color: #38bdf8;
+            text-decoration: none;
+            margin-left: 12px;
+            font-size: 14px;
+        }
+
+        .table-card {
+            background: #142137;
+            border: 1px solid #263750;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th {
+            background: #0b1528;
+            color: #38bdf8;
+            text-align: left;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #293950;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        tr:hover td { background: #1b2c45; }
+
+        .tag {
+            display: inline-block;
+            background: #263b57;
+            color: #7dd3fc;
+            padding: 6px 9px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #94a3b8;
+            padding: 35px;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar { width: 175px; }
+            .main { margin-left: 175px; }
+            .cards { grid-template-columns: 1fr; }
+            .filter-row { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media(max-width: 600px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+            .filter-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="brand">SMARTGUARD</div>
+
+    <a href="/dashboard">Dashboard</a>
+    <a href="/devices">Device Monitoring</a>
+    <a href="#">AI Detection</a>
+    <a href="#">Threat Alerts</a>
+    <a href="/guests">Guest Access</a>
+    <a href="#">Connected Homes</a>
+    <a href="/audit-logs" class="active">Audit Logs</a>
+    <a href="#">AI Analytics</a>
+    <a href="#">Security Reports</a>
+    <a href="/logout" class="logout">Logout</a>
+</div>
+
+
+<div class="main">
+
+    <div class="top">
+        <div>
+            <h1>Audit Logs</h1>
+            <div class="subtitle">
+                Monitor and review SmartGuard security activities.
+            </div>
+        </div>
+    </div>
+
+
+    {% set total = logs|length %}
+    {% set alerts = logs|selectattr('activity', 'equalto', 'Denied Guest Access Attempt')|list|length %}
+    {% set guest_events = logs|selectattr('activity', 'in', ['Guest Access Granted', 'Guest Access Revoked', 'Guest Status Changed'])|list|length %}
+
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Activities</p>
+            <div class="number">{{ total }}</div>
+        </div>
+
+        <div class="card">
+            <p>Security Alerts</p>
+            <div class="number">{{ alerts }}</div>
+        </div>
+
+        <div class="card">
+            <p>Guest Activities</p>
+            <div class="number">{{ guest_events }}</div>
+        </div>
+
+    </div>
+
+
+    <div class="filter-panel">
+
+        <h3>Filter Activity</h3>
+
+        <form method="GET" action="/audit-logs">
+
+            <div class="filter-row">
+
+                <div>
+                    <label>Search Activity</label>
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search details..."
+                        value="{{ request.args.get('search', '') }}"
+                    >
+                </div>
+
+                <div>
+                    <label>Activity Type</label>
+
+                    <select name="activity">
+                        <option value="">All Activities</option>
+
+                        {% set selected = request.args.get('activity', '') %}
+
+                        {% for item in [
+                            'User Registered',
+                            'Guest Access Granted',
+                            'Guest Access Revoked',
+                            'Guest Status Changed',
+                            'Guest Access Attempt',
+                            'Denied Guest Access Attempt',
+                            'Device Status Changed'
+                        ] %}
+
+                        <option value="{{ item }}"
+                            {% if selected == item %}selected{% endif %}>
+                            {{ item }}
+                        </option>
+
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Date</label>
+                    <input
+                        type="date"
+                        name="date"
+                        value="{{ request.args.get('date', '') }}"
+                    >
+                </div>
+
+                <button class="search-btn" type="submit">
+                    Apply Filter
+                </button>
+
+                <a class="export"
+                   href="/export-audit-logs?{{ request.query_string.decode('utf-8') }}">
+                    Export CSV
+                </a>
+
+            </div>
+
+            <p>
+                <a href="/audit-logs" class="reset">Reset Filters</a>
+            </p>
+
+        </form>
+
+    </div>
+
+
+    <div class="table-card">
+
+        <div class="table-heading">
+            <h3>Activity History</h3>
+            <span class="tag">{{ total }} Records</span>
+        </div>
+
+        {% if logs %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Activity</th>
+                    <th>Details</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for log in logs %}
+
+                <tr>
+                    <td>#{{ log['id'] }}</td>
+
+                    <td>
+                        <span class="tag">
+                            {{ log['activity'] }}
+                        </span>
+                    </td>
+
+                    <td>{{ log['details'] }}</td>
+
+                    <td>{{ log['created_at'] }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+            No matching activity records found.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

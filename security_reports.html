@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartGuard - Security Reports</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0b1120;
+            color: #e5e7eb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 { color: white; }
+
+        .subtitle {
+            color: #94a3b8;
+        }
+
+        a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        .report {
+            background: #172033;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #0b1120;
+            padding: 20px;
+            border-radius: 9px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            background: #0b1120;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 22px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 15px;
+        }
+
+        .footer {
+            color: #94a3b8;
+            margin-top: 25px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+
+            .report, .card, .summary {
+                background: white;
+                color: black;
+                border: 1px solid #ccc;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="no-print">
+        <a href="/dashboard">← Dashboard</a>
+    </div>
+
+    <h1>Security Reports</h1>
+
+    <p class="subtitle">
+        SmartGuard - System Security Summary Report
+    </p>
+
+    <div class="report">
+
+        <h2>System Security Overview</h2>
+
+        <p>
+            <strong>Report Generated:</strong> {{ report_date }}
+        </p>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Users</h3>
+                <p>{{ total_users }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Connected Devices</h3>
+                <p>{{ total_devices }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Guest Access Records</h3>
+                <p>{{ total_guests }}</p>
+            </div>
+
+            <div class="card">
+                <h3>AI Detections</h3>
+                <p>{{ total_detections }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Suspicious Activities</h3>
+                <p>{{ suspicious }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Audit Log Records</h3>
+                <p>{{ total_logs }}</p>
+            </div>
+
+        </div>
+
+        <div class="summary">
+
+            <h2>Security Summary</h2>
+
+            <p>
+                SmartGuard monitors simulated smart home
+                activities and identifies suspicious access
+                behaviour using AI-based detection.
+            </p>
+
+            <p>
+                Total AI Detection Records:
+                <strong>{{ total_detections }}</strong>
+            </p>
+
+            <p>
+                Suspicious Activities Identified:
+                <strong>{{ suspicious }}</strong>
+            </p>
+
+            <p>
+                Audit Activities Recorded:
+                <strong>{{ total_logs }}</strong>
+            </p>
+
+            <p>
+                Connected Devices:
+                <strong>{{ total_devices }}</strong>
+            </p>
+
+        </div>
+
+        <div class="footer">
+            <p>SmartGuard – AI-Based Smart Home IoT Security System</p>
+            <p>This report contains simulated project demonstration data.</p>
+        </div>
+
+        <button class="no-print" onclick="window.print()">
+            Export / Save as PDF
+        </button>
+
+    </div>
+
+</div>
+</body>
+</html>

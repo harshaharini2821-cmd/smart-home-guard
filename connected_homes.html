@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartGuard - Connected Homes</title>
+    <style>
+        * { box-sizing: border-box; font-family: Arial; }
+        body { background:#0b1120; color:#e5e7eb; padding:30px; }
+        .container { max-width:1100px; margin:auto; }
+        h1 { color:white; }
+        .subtitle { color:#94a3b8; margin-bottom:25px; }
+        .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+        .card, .box { background:#172033; padding:22px; border-radius:10px; margin-bottom:22px; }
+        .card h3 { color:#94a3b8; }
+        .card p { font-size:28px; font-weight:bold; }
+        input { background:#0b1120; color:white; border:1px solid #475569; padding:12px; margin:5px; border-radius:6px; }
+        button { background:#2563eb; color:white; padding:12px 20px; border:0; border-radius:6px; cursor:pointer; }
+        table { width:100%; border-collapse:collapse; margin-top:15px; }
+        th,td { padding:14px; text-align:left; border-bottom:1px solid #334155; }
+        th { color:#94a3b8; }
+        a { color:#60a5fa; text-decoration:none; }
+        .online { color:#4ade80; font-weight:bold; }
+        .offline { color:#f87171; font-weight:bold; }
+        .toggle { background:#334155; padding:8px 12px; border-radius:5px; }
+        @media(max-width:650px) {
+            .cards { grid-template-columns:1fr; }
+            .box { overflow-x:auto; }
+            table { min-width:600px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <a href="/dashboard">← Dashboard</a>
+
+    <h1>Connected Homes</h1>
+    <p class="subtitle">Manage and monitor connected smart homes.</p>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Homes</h3>
+            <p>{{ total_homes }}</p>
+        </div>
+        <div class="card">
+            <h3>Online Homes</h3>
+            <p>{{ online_homes }}</p>
+        </div>
+        <div class="card">
+            <h3>Offline Homes</h3>
+            <p>{{ offline_homes }}</p>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>Add Connected Home</h2>
+        <form method="POST">
+            <input type="text" name="home_name" placeholder="Home Name" required>
+            <input type="text" name="location" placeholder="Location" required>
+            <button type="submit">Add Home</button>
+        </form>
+    </div>
+
+    <div class="box">
+        <h2>Connected Home Details</h2>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Home Name</th>
+                <th>Location</th>
+                <th>Added By</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            {% for home in homes %}
+            <tr>
+                <td>{{ home.id }}</td>
+                <td>{{ home.home_name }}</td>
+                <td>{{ home.location }}</td>
+                <td>{{ home.owner_name }}</td>
+                <td>
+                    <span class="{{ 'online' if home.status == 'Online' else 'offline' }}">
+                        {{ home.status }}
+                    </span>
+                </td>
+                <td>
+                    <a class="toggle" href="/home/{{ home.id }}/toggle">Change Status</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">No connected homes found.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartGuard - Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #071426, #102c49);
+            color: white;
+        }
+
+        .login-box {
+            width: 380px;
+            padding: 40px;
+            background: #142b43;
+            border: 1px solid #294765;
+            border-radius: 15px;
+            box-shadow: 0 10px 35px #0008;
+        }
+
+        h1 {
+            text-align: center;
+            color: #35b8ff;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #b4c6d8;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #385875;
+            border-radius: 7px;
+            background: #0b1e32;
+            color: white;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #35b8ff;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 7px;
+            background: #168de0;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0874bd;
+        }
+
+        .bottom {
+            text-align: center;
+            margin-top: 22px;
+            color: #b4c6d8;
+        }
+
+        a {
+            color: #35b8ff;
+            text-decoration: none;
+        }
+
+        .message {
+            color: #ffb4b4;
+            text-align: center;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h1>🛡 SmartGuard</h1>
+    <p class="subtitle">AI-Based Smart Home Security</p>
+
+    <form method="POST">
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Enter your password" required>
+
+        <button type="submit">LOGIN</button>
+
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="bottom">
+        Don't have an account?
+        <a href="/register">Register Here</a>
+    </div>
+
+</div>
+
+</body>
+</html>

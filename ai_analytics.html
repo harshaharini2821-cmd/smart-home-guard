@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartGuard - AI Analytics</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0b1120;
+            color: #e5e7eb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 { color: white; }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: #172033;
+            padding: 22px;
+            border-radius: 10px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        .card p {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .green { color: #4ade80; }
+        .red { color: #f87171; }
+        .yellow { color: #facc15; }
+
+        .chart-box {
+            background: #172033;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+
+        .bar-row {
+            margin: 22px 0;
+        }
+
+        .bar-bg {
+            background: #334155;
+            height: 18px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .red-bar { background: #ef4444; }
+        .yellow-bar { background: #eab308; }
+        .green-bar { background: #22c55e; }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 650px) {
+            .cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a class="back" href="/dashboard">← Dashboard</a>
+
+    <h1>AI Analytics</h1>
+
+    <p class="subtitle">
+        AI-based threat detection statistics and security analysis.
+    </p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total AI Detections</h3>
+            <p>{{ total }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Normal Activities</h3>
+            <p class="green">{{ normal }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Suspicious Activities</h3>
+            <p class="red">{{ suspicious }}</p>
+        </div>
+
+        <div class="card">
+            <h3>High Threats</h3>
+            <p class="red">{{ high }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Medium Threats</h3>
+            <p class="yellow">{{ medium }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Low Threats</h3>
+            <p class="green">{{ low }}</p>
+        </div>
+
+    </div>
+
+    <div class="chart-box">
+
+        <h2>Threat Severity Analysis</h2>
+
+        {% set maximum = [high, medium, low, 1] | max %}
+
+        <div class="bar-row">
+            High Threats - {{ high }}
+            <div class="bar-bg">
+                <div class="bar red-bar"
+                     style="width: {{ high * 100 / maximum }}%">
+                </div>
+            </div>
+        </div>
+
+        <div class="bar-row">
+            Medium Threats - {{ medium }}
+            <div class="bar-bg">
+                <div class="bar yellow-bar"
+                     style="width: {{ medium * 100 / maximum }}%">
+                </div>
+            </div>
+        </div>
+
+        <div class="bar-row">
+            Low Threats - {{ low }}
+            <div class="bar-bg">
+                <div class="bar green-bar"
+                     style="width: {{ low * 100 / maximum }}%">
+                </div>
+            </div>
+        </div>
+
+        <h2>Activity Analysis</h2>
+
+        {% set total_safe = [total, 1] | max %}
+
+        <div class="bar-row">
+            Normal Activities - {{ normal }}
+            <div class="bar-bg">
+                <div class="bar green-bar"
+                     style="width: {{ normal * 100 / total_safe }}%">
+                </div>
+            </div>
+        </div>
+
+        <div class="bar-row">
+            Suspicious Activities - {{ suspicious }}
+            <div class="bar-bg">
+                <div class="bar red-bar"
+                     style="width: {{ suspicious * 100 / total_safe }}%">
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+</body>
+</html>
