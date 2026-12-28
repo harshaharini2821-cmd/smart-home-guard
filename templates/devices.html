@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartGuard - IoT Devices</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #0b1220;
+            color: white;
+        }
+
+        header {
+            background: #111c30;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        .device {
+            background: #17243a;
+            padding: 22px;
+            margin: 15px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .online {
+            color: #22c55e;
+        }
+
+        .offline {
+            color: #f87171;
+        }
+
+        button {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .message {
+            color: #38bdf8;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🛡 SmartGuard</h2>
+    <a href="/logout">Logout</a>
+</header>
+
+<div class="container">
+
+    <h1>IoT Device Monitoring</h1>
+    <p>Welcome, {{ name }}!</p>
+
+    <p>Monitor your connected smart home devices.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% for device in devices %}
+
+    <div class="device">
+
+        <div>
+            <h2>{{ device.name }}</h2>
+            <p>Category: {{ device.category }}</p>
+
+            <p>
+                Device Status:
+                {% if device.status == "Online" %}
+                    <strong class="online">● Online</strong>
+                {% else %}
+                    <strong class="offline">● Offline</strong>
+                {% endif %}
+            </p>
+
+            <p>Security: {{ device.security_status }}</p>
+        </div>
+
+        <form action="/device/{{ device.id }}/toggle" method="POST">
+            <button type="submit">
+                Change Status
+            </button>
+        </form>
+
+    </div>
+
+    {% endfor %}
+
+    <p><a href="/dashboard">← Back to Dashboard</a></p>
+
+</div>
+
+</body>
+</html>

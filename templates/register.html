@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartGuard - Register</title>
+    <style>
+        * { box-sizing: border-box; font-family: Arial; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #071426, #102c49);
+            color: white;
+        }
+
+        .box {
+            width: 380px;
+            padding: 35px;
+            background: #142b43;
+            border: 1px solid #294765;
+            border-radius: 15px;
+        }
+
+        h1 { text-align: center; color: #35b8ff; }
+
+        p { text-align: center; color: #b4c6d8; }
+
+        label { display: block; margin: 15px 0 8px; }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            background: #0b1e32;
+            color: white;
+            border: 1px solid #385875;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #168de0;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        a { color: #35b8ff; text-decoration: none; }
+
+        .message { color: #ffb4b4; }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h1>🛡 SmartGuard</h1>
+    <p>Create Your Account</p>
+
+    <form method="POST">
+
+        <label>Full Name</label>
+        <input type="text" name="name"
+               placeholder="Enter your name" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Create password" required minlength="8">
+
+        <button type="submit">REGISTER</button>
+
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <p>Already have an account? <a href="/login">Login</a></p>
+
+</div>
+
+</body>
+</html>
